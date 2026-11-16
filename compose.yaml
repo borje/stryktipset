@@ -1,0 +1,20 @@
+services:
+  stryktipset:
+    build: .
+    image: stryktipset:latest
+    restart: unless-stopped
+    # Bara lokalt: lägg Caddy/nginx framför för HTTPS och inloggning.
+    # Byt till "8000:8000" om den ska nås direkt från nätverket.
+    ports:
+      - "127.0.0.1:8000:8000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8000/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
